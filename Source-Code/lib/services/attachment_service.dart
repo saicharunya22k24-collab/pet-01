@@ -1,9 +1,8 @@
-import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
+import 'attachment_storage_stub.dart'
+    if (dart.library.io) 'attachment_storage_io.dart';
 
 class AttachmentService {
   static const maxBytes = 10 * 1024 * 1024; // 10 MB
@@ -31,14 +30,10 @@ class AttachmentService {
       return 'web-attachment://${const Uuid().v4()}/$ext/${file.name}';
     }
 
-    if (file.path == null) return null;
-    final picked = File(file.path!);
-    final docs = await getApplicationDocumentsDirectory();
-    final safePetDir = Directory(p.join(docs.path, 'certificates', petId));
-    await safePetDir.create(recursive: true);
-
-    final fileName = '${const Uuid().v4()}.$ext';
-    final dest = await picked.copy(p.join(safePetDir.path, fileName));
-    return dest.path;
+    return saveCertificateToDisk(
+      petId: petId,
+      sourcePath: file.path,
+      ext: ext,
+    );
   }
 }
