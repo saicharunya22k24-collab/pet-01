@@ -34,11 +34,6 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Generate web platform files
-        run: |
-          flutter create . --platforms=web --project-name pet_health_passport
-          rm -f test/widget_test.dart
-
       - name: Analyze
         run: flutter analyze
 

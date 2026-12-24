@@ -14,12 +14,16 @@ class PetRepository {
   static const _historyKey = 'php_history_v1';
   static const _allergiesKey = 'php_allergies_v1';
   static const _notesKey = 'php_notes_v1';
+  static const _seededKey = 'php_seeded_demo_v1';
 
   late SharedPreferences _prefs;
 
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
   }
+
+  bool get hasSeededDemo => _prefs.getBool(_seededKey) ?? false;
+  Future<void> markSeededDemo() => _prefs.setBool(_seededKey, true);
 
   List<Pet> loadPets() => _decodeList(_petsKey, Pet.fromJson);
   Future<void> savePets(List<Pet> items) =>

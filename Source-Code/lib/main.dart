@@ -11,9 +11,12 @@ Future<void> main() async {
   await repo.init();
   await NotificationService().init();
 
+  final provider = PetHealthProvider(repo);
+  await provider.loadAll();
+
   runApp(
     ChangeNotifierProvider(
-      create: (_) => PetHealthProvider(repo)..loadAll(),
+      create: (_) => provider,
       child: const PetHealthApp(),
     ),
   );

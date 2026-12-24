@@ -1,13 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:pet_health_passport/extensions/pet_health_extensions.dart';
 import 'package:pet_health_passport/models/deworming.dart';
 import 'package:pet_health_passport/models/pet.dart';
 import 'package:pet_health_passport/models/vaccination.dart';
 import 'package:pet_health_passport/services/ics_export_service.dart';
 import 'package:pet_health_passport/services/microchip_validator.dart';
 import 'package:pet_health_passport/services/reminder_engine.dart';
+import 'package:pet_health_passport/services/seed_data.dart';
 import 'package:pet_health_passport/services/share_link_service.dart';
+import 'package:pet_health_passport/providers/pet_health_provider.dart';
+import 'package:pet_health_passport/repositories/pet_repository.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('accepts valid 15-digit ISO microchip', () {
     expect(MicrochipValidator.validate('985 112 004 567 891'), isNull);
   });
@@ -74,5 +81,34 @@ void main() {
     );
     expect(ics, contains('BEGIN:VCALENDAR'));
     expect(ics, contains('DTSTART;VALUE=DATE:20270115'));
+  });
+
+  test('seed data includes a critical allergy and due-soon boosters', () {
+    final allergies = SeedData.allergies();
+    expect(allergies.any((a) => a.isCritical), isTrue);
+    final reminders = ReminderEngine().computeUpcoming(
+      pets: SeedData.pets(),
+      vaccinations: SeedData.vaccinations(),
+      dewormings: SeedData.dewormings(),
+    );
+    expect(reminders, isNotEmpty);
+    expect(reminders.any((r) => r.daysRemaining <= 7), isTrue);
+  });
+
+  test('provider seeds demo data on first run and persists it offline', () async {
+    SharedPreferences.setMockInitialValues({});
+    final repo = PetRepository();
+    await repo.init();
+    final provider = PetHealthProvider(repo);
+    await provider.loadAll();
+
+    expect(provider.pets.length, 3);
+    expect(provider.criticalAllergiesFor('pet-bella').length, 1);
+    expect(provider.overallStatus('pet-bella'), ComplianceStatus.dueSoon);
+
+    final reloaded = PetHealthProvider(repo);
+    await reloaded.loadAll();
+    expect(reloaded.pets.length, 3);
+    expect(reloaded.vaccinesFor('pet-bella').length, 1);
   });
 }

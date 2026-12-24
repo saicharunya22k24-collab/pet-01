@@ -26,13 +26,17 @@ class PetHealthProvider extends ChangeNotifier {
 
   List<Pet> get pets => _pets.where((p) => !p.isDeleted).toList();
 
-  void loadAll() {
+  Future<void> loadAll() async {
     _pets = _repo.loadPets();
     _vaccinations = _repo.loadVaccinations();
     _dewormings = _repo.loadDewormings();
     _medicalHistory = _repo.loadHistory();
     _allergies = _repo.loadAllergies();
     _vetNotes = _repo.loadVetNotes();
+    if (_pets.isEmpty && !_repo.hasSeededDemo) {
+      await loadDemoData();
+      return;
+    }
     notifyListeners();
   }
 
@@ -44,6 +48,7 @@ class PetHealthProvider extends ChangeNotifier {
     _medicalHistory = SeedData.history();
     _vetNotes = SeedData.vetNotes();
     await _persistAll();
+    await _repo.markSeededDemo();
     notifyListeners();
   }
 
