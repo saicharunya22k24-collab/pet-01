@@ -4,6 +4,43 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4e701b8] - 2026-12-24 20:23:16 IST
+
+- **Progression**: `667fc95` --> `4e701b8`
+- **Old Commit Hash**: `667fc95`
+- **New Commit Hash**: `4e701b8`
+- **Timestamp (IST)**: `2026-12-24 20:23:16 IST`
+- **Commit Message**: `feat(web): polish web metadata, seed demo pets on first run, and expand tests`
+
+### Progression Summary
+Committed `Source-Code/web/` (Flutter 3.24.5 web template with Pet Health Passport title, teal theme color, description, and PWA icons) so `flutter build web` is deterministic and `$FLUTTER_BASE_HREF` is applied via `--base-href /pet-01/`.
+Removed the `flutter create .` step from `.github/workflows/deploy-web.yml` to prevent CI from regenerating web files or adding a default `test/widget_test.dart`.
+Seeded realistic demo pets on first launch via `PetRepository.hasSeededDemo` and awaited `provider.loadAll()` in `main.dart` so the live preview shows Bella, Max, and Milo immediately while remaining offline-first.
+Added unit tests for seed data and first-run persistence, and documented the live URL and deployment flow in `README.md`. GitHub Actions `flutter analyze`, `flutter test`, and `flutter build web --release` all passed; Pages deployment succeeded.
+
+### Keylogger Report
+No new keylogger log was captured in this environment; no keylogger activity is claimed or fabricated.
+
+---
+
+## [667fc95] - 2026-12-24 20:10:32 IST
+
+- **Progression**: `582e3b3` --> `667fc95`
+- **Old Commit Hash**: `582e3b3`
+- **New Commit Hash**: `667fc95`
+- **Timestamp (IST)**: `2026-12-24 20:10:32 IST`
+- **Commit Message**: `fix(web): make attachment storage platform-aware and add Pages deploy workflow`
+
+### Progression Summary
+Replaced the unconditional `dart:io` attachment handling in `Source-Code/lib/services/attachment_service.dart` with a conditional import (`attachment_storage_io.dart` on native, `attachment_storage_stub.dart` on web) so Flutter Web builds compile.
+Added `.github/workflows/deploy-web.yml` to run `flutter analyze`, `flutter test`, and `flutter build web --release --base-href "/pet-01/"` on pushes to `main`, then publish `Source-Code/build/web` to GitHub Pages.
+Verified the GitHub Actions build and deploy succeeded and that `https://saicharunya22k24-collab.github.io/pet-01/` now serves the Flutter app instead of the README.
+
+### Keylogger Report
+No new keylogger log was captured in this environment; no keylogger activity is claimed or fabricated.
+
+---
+
 ## [6f6a168] - 2026-12-24 18:58:00 IST
 
 - **Progression**: `0bc95d4` --> `6f6a168`
