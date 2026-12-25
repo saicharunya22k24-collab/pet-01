@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dashboard_screen.dart';
 import 'passport_screen.dart';
+import 'prompts_screen.dart';
 import 'reminders_screen.dart';
 
 class HomeShell extends StatefulWidget {
@@ -17,6 +18,7 @@ class _HomeShellState extends State<HomeShell> {
     DashboardScreen(),
     RemindersScreen(),
     PassportScreen(),
+    PromptsScreen(),
   ];
 
   @override
@@ -41,6 +43,11 @@ class _HomeShellState extends State<HomeShell> {
             icon: Icon(Icons.badge_outlined),
             selectedIcon: Icon(Icons.badge),
             label: 'Passport',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.description_outlined),
+            selectedIcon: Icon(Icons.description),
+            label: '30 Prompts',
           ),
         ],
       ),
